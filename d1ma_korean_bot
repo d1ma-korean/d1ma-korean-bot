@@ -1,0 +1,213 @@
+# d1ma-korean-bot
+D1MA KOREAN - Korean language learning Telegram bot
+
+
+import os
+
+import telebot
+
+from telebot import types
+
+TOKEN = os.getenv("BOT_TOKEN")
+
+if not TOKEN:
+
+    raise RuntimeError("BOT_TOKEN sozlanmagan!")
+
+bot = telebot.TeleBot(TOKEN)
+
+@bot.message_handler(commands=["start"])
+
+def start(message):
+
+    markup = types.ReplyKeyboardMarkup(
+
+        resize_keyboard=True
+
+    )
+
+    markup.row("📚 Alifbo", "📖 Darslar")
+
+    markup.row("📝 Test", "ℹ️ Yordam")
+
+    bot.send_message(
+
+        message.chat.id,
+
+        "🇰🇷 D1MA KOREAN ga xush kelibsiz!\n\n"
+
+        "Koreys tilini biz bilan o‘rganing.",
+
+        reply_markup=markup
+
+    )
+
+@bot.message_handler(func=lambda m: m.text == "📚 Alifbo")
+
+def alphabet(message):
+
+    bot.send_message(
+
+        message.chat.id,
+
+        "🇰🇷 KOREYS ALIFBOSI — HANGUL\n\n"
+
+        "ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ\n"
+
+        "ㅡ ㅣ\n\n"
+
+        "ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ\n"
+
+        "ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ"
+
+    )
+
+@bot.message_handler(func=lambda m: m.text == "📖 Darslar")
+
+def lessons(message):
+
+    markup = types.ReplyKeyboardMarkup(
+
+        resize_keyboard=True
+
+    )
+
+    markup.row("1-dars: Salomlashish")
+
+    markup.row("2-dars: Tanishtirish")
+
+    markup.row("⬅️ Bosh menyu")
+
+    bot.send_message(
+
+        message.chat.id,
+
+        "📖 Darslardan birini tanlang:",
+
+        reply_markup=markup
+
+    )
+
+@bot.message_handler(func=lambda m: m.text == "1-dars: Salomlashish")
+
+def lesson1(message):
+
+    bot.send_message(
+
+        message.chat.id,
+
+        "1-DARS: SALOMLASHISH\n\n"
+
+        "안녕하세요 — Salom\n"
+
+        "감사합니다 — Rahmat\n"
+
+        "안녕히 가세요 — Xayr\n\n"
+
+        "So‘zlarni yodlab oling!"
+
+    )
+
+@bot.message_handler(func=lambda m: m.text == "2-dars: Tanishtirish")
+
+def lesson2(message):
+
+    bot.send_message(
+
+        message.chat.id,
+
+        "2-DARS: TANISHTIRISH\n\n"
+
+        "저는 학생입니다 — Men o‘quvchiman.\n"
+
+        "제 이름은 ...입니다 — Mening ismim ...\n"
+
+        "만나서 반갑습니다 — Tanishganimdan xursandman."
+
+    )
+
+@bot.message_handler(func=lambda m: m.text == "📝 Test")
+
+def test(message):
+
+    markup = types.InlineKeyboardMarkup()
+
+    markup.add(
+
+        types.InlineKeyboardButton(
+
+            "Salom", callback_data="correct"
+
+        ),
+
+        types.InlineKeyboardButton(
+
+            "Rahmat", callback_data="wrong"
+
+        )
+
+    )
+
+    bot.send_message(
+
+        message.chat.id,
+
+        "안녕하세요 so‘zining tarjimasi nima?",
+
+        reply_markup=markup
+
+    )
+
+@bot.callback_query_handler(func=lambda call: True)
+
+def answer(call):
+
+    if call.data == "correct":
+
+        bot.answer_callback_query(
+
+            call.id, "To‘g‘ri javob!"
+
+        )
+
+        bot.send_message(call.message.chat.id, "✅ Barakalla!")
+
+    else:
+
+        bot.answer_callback_query(
+
+            call.id, "Qayta urinib ko‘ring."
+
+        )
+
+        bot.send_message(call.message.chat.id, "❌ Javob noto‘g‘ri.")
+
+@bot.message_handler(func=lambda m: m.text == "⬅️ Bosh menyu")
+
+def back(message):
+
+    start(message)
+
+@bot.message_handler(func=lambda m: True)
+
+def other(message):
+
+    if message.text not in [
+
+        "📚 Alifbo", "📖 Darslar", "📝 Test",
+
+        "ℹ️ Yordam", "⬅️ Bosh menyu",
+
+        "1-dars: Salomlashish", "2-dars: Tanishtirish"
+
+    ]:
+
+        bot.send_message(
+
+            message.chat.id,
+
+            "Menyudan kerakli bo‘limni tanlang. /start"
+
+        )
+
+print("D1MA KOREAN bot ishga tushdi!")
